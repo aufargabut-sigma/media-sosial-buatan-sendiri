@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AmbaConnect - Media Sosial Sekolah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff; /* Light blue background */
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 10px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 2px solid #add8e6; /* Light blue accent */
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: #4682b4; /* Steel blue */
+            font-weight: 500;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #5f9ea0; /* Cadet blue */
+        }
+
+        .navbar .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4682b4;
+        }
+
+        .section {
+            display: none;
+            padding: 80px 20px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .auth-form h2, .feed h3, .profile h3, .friends h3, .messages h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4682b4;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        button {
+            background-color: #4682b4;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #5f9ea0;
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .toggle-auth a {
+            color: #4682b4;
+            text-decoration: none;
+        }
+
+        .post img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .actions {
+            margin-top: 10px;
+        }
+
+        .actions button {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .profile img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .friends-list, .messages-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .friends-list li, .messages-list li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .friends-list li:hover, .messages-list li:hover {
+            background-color: #f0f8ff;
+        }
+
+        .chat-window {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+        }
+
+        .message strong {
+            color: #4682b4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            .section {
+                padding: 100px 10px 20px;
+            }
+        }
+
+
+        /* Gaya upload gambar */
+input[type="file"] {
+  display: none;
+}
+
+.custom-file-upload {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #87ceeb; /* biru lembut */
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: center;
+  transition: background-color 0.3s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.custom-file-upload:hover {
+  background-color: #5f9ea0;
+}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">AmbaSocial</div>
+        <div id="nav-links" style="display: none;">
+            <a href="#" onclick="showSection('home')">Beranda</a>
+            <a href="#" onclick="showSection('friends')">Teman</a>
+            <a href="#" onclick="showSection('messages')">Pesan</a>
+            <a href="#" onclick="showSection('profile')">Profil</a>
+            <a href="#" onclick="logout()">Keluar</a>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <div id="login" class="section active">
+        <div class="card auth-form">
+            <h2>Masuk</h2>
+            <input type="text" id="login-username" placeholder="Nama Pengguna">
+            <input type="password" id="login-password" placeholder="Kata Sandi">
+            <button onclick="login()">Masuk</button>
+            <div class="toggle-auth">
+                Belum punya akun? <a href="#" onclick="showAuth('register')">Daftar</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Section -->
+    <div id="register" class="section">
+        <div class="card auth-form">
+            <h2>Daftar</h2>
+            <input type="text" id="reg-username" placeholder="Nama Pengguna">
+            <input type="password" id="reg-password" placeholder="Kata Sandi">
+            <input type="text" id="reg-name" placeholder="Nama Lengkap">
+            <input type="file" id="reg-photo" accept="image/*">
+            <button onclick="register()">Daftar</button>
+            <div class="toggle-auth">
+                Sudah punya akun? <a href="#" onclick="showAuth('login')">Masuk</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Feed Section -->
+    <div id="home" class="section"> <div class="card feed"> <h3>Buat Postingan Baru</h3> 
+        <textarea id="post-text" placeholder="Apa yang Anda pikirkan?"></textarea> 
+         <label for="post-image" class="custom-file-upload">
+    📷 Pilih Gambar
+  </label>
+  <input type="file" id="post-image" accept="image/*">
+        <button onclick="createPost()">Posting</button> </div>
+         <div id="posts-container"></div> </div>
+
+    <!-- Friends Section -->
+    <div id="friends" class="section">
+        <div class="card">
+            <h3>Teman</h3>
+            <input type="text" id="search-friend" placeholder="Cari nama pengguna">
+            <button onclick="addFriend()">Tambah Teman</button>
+            <ul class="friends-list" id="friends-list"></ul>
+        </div>
+    </div>
+
+    <!-- Messages Section -->
+    <div id="messages" class="section">
+        <div class="card">
+            <h3>Pesan</h3>
+            <ul class="messages-list" id="messages-list"></ul>
+        </div>
+        <div class="card" id="chat-window" style="display: none;">
+            <h3 id="chat-with"></h3>
+            <div class="chat-window" id="chat-messages"></div>
+            <input type="text" id="message-text" placeholder="Ketik pesan...">
+            <button onclick="sendMessage()">Kirim</button>
+        </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div id="profile" class="section">
+        <div class="card profile">
+            <img id="profile-photo" src="" alt="Foto Profil">
+            <h3 id="profile-name"></h3>
+            <p><strong>Teman:</strong> <span id="friend-count">0</span></p>
+            <div id="profile-posts"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let posts = JSON.parse(localStorage.getItem('posts')) || [];
+        let messages = JSON.parse(localStorage.getItem('messages')) || {};
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        function showSection(section) {
+            if (!currentUser && section !== 'login' && section !== 'register') return;
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            if (section === 'home') loadPosts();
+            if (section === 'friends') loadFriends();
+            if (section === 'messages') loadMessages();
+            if (section === 'profile') loadProfile();
+        }
+
+        function showAuth(type) {
+            showSection(type);
+        }
+
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                document.getElementById('nav-links').style.display = 'flex';
+                showSection('home');
+            } else {
+                alert('Nama pengguna atau kata sandi salah.');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const name = document.getElementById('reg-name').value;
+            const photoFile = document.getElementById('reg-photo').files[0];
+            if (!username || !password || !name) return alert('Harap isi semua bidang.');
+            if (users.find(u => u.username === username)) return alert('Nama pengguna sudah ada.');
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const user = { username, password, name, photo: e.target.result, friends: [] };
+                users.push(user);
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                document.getElementById('nav-links').style.display = 'flex';
+                showSection('home');
+            };
+            if (photoFile) reader.readAsDataURL(photoFile);
+            else {
+                const user = { username, password, name, photo: '', friends: [] };
+                users.push(user);
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                document.getElementById('nav-links').style.display = 'flex';
+                showSection('home');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('nav-links').style.display = 'none';
+            showSection('login');
+        }
+
+        function createPost() {
+            const text = document.getElementById('post-text').value;
+            const imageFile = document.getElementById('post-image').files[0];
+            if (!text && !imageFile) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const post = {
+                    id: Date.now(),
+                    author: currentUser.name,
+                    text,
+                    image: e.target.result || '',
+                    likes: 0,
+                    comments: []
+                };
+                posts.unshift(post);
+                localStorage.setItem('posts', JSON.stringify(posts));
+                loadPosts();
+                document.getElementById('post-text').value = '';
+                document.getElementById('post-image').value = '';
+            };
+            if (imageFile) reader.readAsDataURL(imageFile);
+            else {
+                const post = {
+                    id: Date.now(),
+                    author: currentUser.name,
+                    text,
+                    image: '',
+                    likes: 0,
+                    comments: []
+                };
+                posts.unshift(post);
+                localStorage.setItem('posts', JSON.stringify(posts));
+                loadPosts();
+                document.getElementById('post-text').value = '';
+            }
+        }
+
+        function loadPosts() {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            posts.forEach(post => {
+                const postEl = document.createElement('div');
+                postEl.className = 'card post';
+                postEl.innerHTML = `
+                    <strong>${post.author}</strong><br>
+                    ${post.text ? `<p>${post.text}</p>` : ''}
+                    ${post.image ? `<img src="${post.image}" alt="Gambar">` : ''}
+                    <div class="actions">
+                        <button onclick="likePost(${post.id})">Suka❤️ (${post.likes})</button>
+                        <button onclick="commentPost(${post.id})">Komentar💬</button>
+                    </div>
+                `;
+                container.appendChild(postEl);
+            });
+        }
+
+        function likePost(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.likes++;
+                localStorage.setItem('posts', JSON.stringify(posts));
+                loadPosts();
+            }
+        }
+
+        function commentPost(id) {
+            const comment = prompt('Masukkan komentar:');
+            if (comment) {
+                const post = posts.find(p => p.id === id);
+                if (post) {
+                    post.comments.push(comment);
+                    localStorage.setItem('posts', JSON.stringify(posts));
+                    alert('Komentar ditambahkan!');
+                }
+            }
+        }
+
+        function addFriend() {
+            const friendUsername = document.getElementById('search-friend').value;
+            if (!friendUsername) return;
+            const friend = users.find(u => u.username === friendUsername);
+            if (!friend) return alert('Pengguna tidak ditemukan.');
+            if (currentUser.friends.includes(friendUsername)) return alert('Sudah berteman.');
+            if (friendUsername === currentUser.username) return alert('Tidak bisa menambah diri sendiri.');
+            currentUser.friends.push(friendUsername);
+            friend.friends.push(currentUser.username);
+            localStorage.setItem('users', JSON.stringify(users));
+            loadFriends();
+            document.getElementById('search-friend').value = '';
+        }
+
+        function loadFriends() {
+            const list = document.getElementById('friends-list');
+            list.innerHTML = '';
+            currentUser.friends.forEach(friendUsername => {
+                const friend = users.find(u => u.username === friendUsername);
+                const li = document.createElement('li');
+                li.innerHTML = `${friend.name} <button onclick="removeFriend('${friendUsername}')">Hapus</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        function removeFriend(friendUsername) {
+            currentUser.friends = currentUser.friends.filter(f => f !== friendUsername);
+            const friend = users.find(u => u.username === friendUsername);
+            friend.friends = friend.friends.filter(f => f !== currentUser.username);
+            localStorage.setItem('users', JSON.stringify(users));
+            loadFriends();
+        }
+
+        function loadMessages() {
+            const list = document.getElementById('messages-list');
+            list.innerHTML = '';
+            currentUser.friends.forEach(friendUsername => {
+                const friend = users.find(u => u.username === friendUsername);
+                const li = document.createElement('li');
+                li.innerHTML = friend.name;
+                li.onclick = () => openChat(friendUsername);
+                list.appendChild(li);
+            });
+        }
+
+        let currentChat = null;
+
+        function openChat(friendUsername) {
+            currentChat = friendUsername;
+            document.getElementById('chat-with').textContent = `Chat dengan ${users.find(u => u.username === friendUsername).name}`;
+            document.getElementById('chat-window').style.display = 'block';
+            loadChatMessages();
+        }
+
+        function loadChatMessages() {
+            const chatKey = [currentUser.username, currentChat].sort().join('-');
+            const chatMessages = messages[chatKey] || [];
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            chatMessages.forEach(msg => {
+                const msgEl = document.createElement('div');
+                msgEl.className = 'message';
+                msgEl.innerHTML = `<strong>${msg.sender}:</strong> ${msg.text}`;
+                container.appendChild(msgEl);
+            });
+        }
+
+        function sendMessage() {
+            const text = document.getElementById('message-text').value;
+            if (!text) return;
+            const chatKey = [currentUser.username, currentChat].sort().join('-');
+            if (!messages[chatKey]) messages[chatKey] = [];
+            messages[chatKey].push({ sender: currentUser.name, text });
+            localStorage.setItem('messages', JSON.stringify(messages));
+            loadChatMessages();
+            document.getElementById('message-text').value = '';
+        }
+
+        function loadProfile() {
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-photo').src = currentUser.photo || 'https://via.placeholder.com/100';
+            document.getElementById('friend-count').textContent = currentUser.friends.length;
+            const container = document.getElementById('profile-posts');
+            container.innerHTML = '';
+            const userPosts = posts.filter(p => p.author === currentUser.name);
+            userPosts.forEach(post => {
+                const postEl = document.createElement('div');
+                postEl.className = 'card post';
+                postEl.innerHTML = `
+                    ${post.text ? `<p>${post.text}</p>` : ''}
+                    ${post.image ? `<img src="${post.image}" alt="Gambar">` : ''}
+                    <div class="actions">
+                        Suka: ${post.likes} | Komentar: ${post.comments.length}
+                    </div>
+                `;
+                container.appendChild(postEl);
+            });
+        }
+
+const savedUser = localStorage.getItem('currentUser');
+if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    document.getElementById('nav-links').style.display = 'flex';
+    showSection('home');
+} else {
+    
+    document.getElementById('nav-links').style.display = 'none';
+    showSection('login');
+}
+
+       
+        
+    </script>
+</body>
+</html
